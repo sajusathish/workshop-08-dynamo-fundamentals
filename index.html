@@ -641,19 +641,17 @@ function foldedCrane(x,y,w,h){
  const ink='#315b85';
  const pane=(points,fill)=>poly(points,fill,ink);
  const body=
-   pane('13,236 168,229 219,271 263,357 212,372 171,347','#e5eef8')+
-   pane('168,229 150,8 217,240 219,271','#abc7e1')+
-   pane('150,8 199,249 169,229','#cfdfef')+
-   pane('219,271 225,210 407,112 375,296 343,318 306,303 263,360','#d4e4f4')+
-   pane('225,210 262,360 219,271','#a9c5df')+
-   pane('219,271 263,360 212,372','#bcd2e8')+
-   pane('171,347 212,372 179,387','#b2cbe3')+
-   pane('212,372 263,360 272,420 230,373 179,387','#adc6e0')+
-   pane('263,360 306,303 343,318 272,420','#cbdff1')+
-   pane('272,420 343,318 356,374 334,335 302,413 289,398','#93b3d3')+
-   pane('306,303 343,318 356,374 360,328 375,296 348,308 337,306','#9cbad8')+
-   strokePath('M22 239 Q129 254 214 286 M254 310 L403 119 M170 235 L212 372','#7196ba',1.8,'stroke-dasharray="7 6"');
- return '<svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" viewBox="0 0 420 430" role="img" aria-label="Traditional origami crane with angular wings, raised tail and reverse-folded head">'+body+'</svg>';
+   pane('178,217 289,63 305,197 228,247','#d5e6f5')+
+   pane('228,227 393,132 343,211 257,264','#c1d8ee')+
+   pane('257,264 343,211 393,132 367,202 268,280','#9dbddb')+
+   pane('178,243 118,127 90,121 143,245 184,275','#bed5ea')+
+   pane('90,121 40,168 101,150 118,127','#a6c6e3')+
+   pane('90,121 118,127 138,163 101,150','#dae9f6')+
+   pane('143,245 178,217 228,227 268,280 218,302 184,275','#abc8e3')+
+   pane('178,217 228,227 322,357 232,328 184,275','#e5eff8')+
+   pane('184,275 232,328 322,357 218,302','#b9d0e6')+
+   strokePath('M228 227 L232 328 M178 217 L289 63','#7298bc',1.6);
+ return '<svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" viewBox="18 35 395 350" role="img" aria-label="Folded paper crane with a pointed beak, long neck, two wings and a raised tail">'+body+'</svg>';
 }
 
 function coverCanopy(){
