@@ -1761,7 +1761,7 @@ add(7,'revit-info','Working with Revit information',4,91,'Use Categories and All
 
 
 function scheduleV2(areas,calc,committed,numbered=false){
- const headings=['Room',...(areas?['Area'] : []),...(calc?['Calculated']:[]),calc?'Committed':'Demo occupancy'];
+ const headings=['Room',...(areas?['Area'] : []),...(calc?['Calculated']:[]),calc?'Committed':'Occupancy'];
  return '<table class="schedule"><thead><tr>'+headings.map(v=>'<th scope="col">'+v+'</th>').join('')+'</tr></thead><tbody>'+
  rooms.map(([name,a],i)=>'<tr><td>'+(numbered?trainingRoomLabel(i):name)+'</td>'+(areas?'<td>'+a+' m²</td>':'')+(calc?'<td>'+calc[i]+'</td>':'')+
  '<td class="'+(committed&&calc?.[i]===committed[i]?'match':'')+'">'+(committed?committed[i]:'—')+'</td></tr>').join('')+'</tbody></table>';
@@ -1828,15 +1828,21 @@ slidesV2.splice(20);
 
 const trainingRoomLabel=i=>'Room '+String(i+1).padStart(2,'0');
 add(7,'select-elements','Selecting elements and working with parameters',0,180,'Introduce the three ways to obtain Revit element references. Explain that the read node retrieves a value and the write node changes a writable parameter. Move straight into the occupancy exercise for the practical application.',()=>{
- const example=(titles,description)=>'<div class="final-node-example">'+titles.map(title=>
-  '<div class="final-node-name">'+title+'</div>').join('')+'<p>'+description+'</p></div>';
+ const pick=(title,output)=>node(12,12,310,title,[],output,'input')+
+  rect(24,52,126,22,'#fff','#9db1c7')+tx(87,68,'Select',14);
+ const category=node(12,12,153,'Categories',[],'','input')+
+  tx(24,68,'Rooms',15,'start')+wire(165,61,203,61)+
+  node(203,12,222,'All Elements of Category',['category'],'elements');
+ const parameter=(title,ports,output)=>node(12,12,390,title,ports,output);
+ const example=(label,graphic,description,width,height)=>'<div class="final-node-example">'+
+  drawing(label,graphic,width,height)+'<p>'+description+'</p></div>';
  return '<div class="final-node-reference"><h2>Selection</h2><div class="final-node-row selection">'+
-  example(['Select Model Element'],'Pick one element in the Revit model.')+
-  example(['Select Model Elements'],'Pick several elements in the Revit model.')+
-  example(['Categories','All Elements of Category'],'Collect elements in a category, such as Rooms.')+
+  example('Select Model Element',pick('Select Model Element','element'),'Pick one element in the Revit model.',437,88)+
+  example('Select Model Elements',pick('Select Model Elements','elements'),'Pick several elements in the Revit model.',437,88)+
+  example('Categories connected to All Elements of Category',category,'Collect every element in a category, such as Rooms.',437,88)+
   '</div><h2>Parameters</h2><div class="final-node-row parameters">'+
-  example(['Element.GetParameterValueByName'],'Retrieve a named parameter’s value from an element.')+
-  example(['Element.SetParameterByName'],'Set a writable parameter to a value of the right type.')+
+  example('Element.GetParameterValueByName',parameter('Element.GetParameterValueByName',['element','parameterName'],'value'),'Retrieve a named parameter’s value from an element.',560,150)+
+  example('Element.SetParameterByName',parameter('Element.SetParameterByName',['element','parameterName','value'],'element'),'Set a writable parameter to a value of the right type.',560,150)+
   '</div></div>';
 },{layout:'workshop-batch-layout',manualReveal:true});
 
@@ -1846,27 +1852,46 @@ function occupancyHint(){
   ['Retrieve areas','Element.GetParameterValueByName','Area'],
   ['Divide each area','÷','Area per person'],
   ['Round down','Math.Floor','Whole number'],
-  ['Write the values','Element.SetParameterByName','WS08_Demo_Occupancy']
+  ['Write the values','Element.SetParameterByName','Occupancy']
  ];
  return '<div class="attractor-overlay"><button type="button" tabindex="-1" class="attractor-backdrop" data-action-v2="hint" aria-label="Close hint"></button><section role="dialog" aria-modal="true" aria-labelledby="occupancy-hint"><header><h2 id="occupancy-hint">Hint · From room area to occupancy</h2><button data-hint-close data-action-v2="hint">Close</button></header>'+
   '<ol class="occupancy-hint-steps">'+steps.map(([label,nodeName,detail])=>'<li><h3>'+label+'</h3>'+dataNode(nodeName,detail,'operation')+'</li>').join('')+'</ol>'+
   '<p>Keep the calculated values in the same order as the room elements.</p></section></div>';
 }
-add(8,'run-verify','Can you automate room occupancy?',0,300,'Give participants time to build the graph in Dynamo. Reveal the hint only if useful. For a live run, check the Area units and confirm WS08_Demo_Occupancy is a writable integer instance parameter. The room schedule on the slide is the starting dataset.',(_,m)=>{
- return '<div class="revit-occupancy"><p>Build a Dynamo graph that calculates an illustrative occupancy for each room and writes it to the room schedule.</p>'+
+add(8,'run-verify','Can you automate room occupancy?',0,300,'Give participants time to build the graph in Dynamo. Reveal the hint only if useful. For a live run, check the Area units and confirm Occupancy is a writable integer instance parameter. The room schedule on the slide is the starting dataset.',(_,m)=>{
+ return '<div class="revit-occupancy"><p>Build a Dynamo graph that calculates occupancy for each room and writes it to the room schedule.</p>'+
   '<div class="room-layout"><div>'+drawing('Five-room floor plan',safeRoomPlan({areas:true,ids:true}),608,300)+
   '<button class="revit-hint-button" data-action-v2="hint">Show hint</button></div>'+
   '<div><div class="factor-line"><label for="factor">Area per person (m²)</label><input id="factor" type="number" data-value="factor" min="1" max="24" step=".5" required value="'+m.factor+'"></div>'+
-  scheduleV2(true,null,null,true)+'</div></div>'+
-  '<p class="caveat">Illustrative exercise. Do not use for statutory occupancy assessment.</p></div>'+(m.hint?occupancyHint():'');
+  scheduleV2(true,null,null,true)+'</div></div></div>'+(m.hint?occupancyHint():'');
 },{layout:'workshop-batch-layout',manualReveal:true,defaults:{factor:6,hint:false},action(key,m){if(key==='hint')m.hint=!m.hint;}});
 
-add(9,'what-next','What’s next?',0,60,'Close by inviting participants to identify a repetitive project task to bring into Workshop 09. Present Workshop 09 as a continuation, without promising a fixed agenda.',()=>drawing('An architectural model and a visual graph',
- tx(572,80,'Continue with Workshop 09',31)+
- group(245,152,floorPlate(0,0,178,65)+floorPlate(0,48,178,65)+floorPlate(0,96,178,65),.92)+
- group(673,177,wire(70,49,124,49)+wire(194,49,248,49)+node(0,0,70,'Input',[])+node(124,0,70,'Graph',[])+node(248,0,70,'Output',[],null,'result'),.88)+
- tx(572,414,'What repetitive task on your project could you automate with Dynamo?',24)),
- {manualReveal:true});
+add(9,'what-next','Continue with Workshop 09',0,60,'Invite participants to bring a repetitive project task into Workshop 09. Use the illustrated topics to connect this workshop to the next.',()=>{
+ const footprint='0,0 54,0 54,19 20,19 20,54 0,54';
+ const rotation=group(17,35,poly(footprint))+
+  strokePath('M78 60 Q102 27 128 49',blue,2)+poly('121,49 130,50 127,42',blue,blue)+
+  '<g transform="translate(164 37) rotate(45)">'+poly(footprint,yellow)+'</g>';
+ const values=[24,8,36];
+ const filter=values.map((value,i)=>{
+  const y=17+i*28;
+  return rect(8,y,52,24,value>=20?sky:'#f3f6f9')+tx(34,y+17,value,15);
+ }).join('')+
+  arrow(71,57,137,57)+tx(104,44,'≥ 20',15)+
+  rect(149,30,50,24,green)+tx(174,47,24,15)+
+  rect(149,58,50,24,green)+tx(174,75,36,15);
+ const tiles=[
+  ['Geometry & transformations',rotation],
+  ['Working with data',filter],
+  ['Custom nodes',group(26,17,node(0,0,155,'Custom node',['input'],'output','special'))],
+  ['Dynamo Player',group(30,12,rect(0,0,145,75,sky)+rect(0,0,145,21,navy)+poly('65,33 65,63 91,48',blue))]
+ ];
+ return drawing('Workshop 08 concepts continue into Workshop 09', 
+  tx(572,68,'Build on the graphs you made in Workshop 08',27)+
+  arrow(120,131,1024,131)+
+  tiles.map(([label,graphic],i)=>group(26+i*282,174,graphic+tx(103,143,label,20))).join('')+
+  tx(572,413,'What repetitive project task would you bring to the next workshop?',24));
+},{manualReveal:true});
+
 const stage=document.querySelector('#stage'),scene=document.querySelector('#scene'),frame=document.querySelector('#frame');
 let current=0,reveal=0,model={};
 let drag=null;
