@@ -1863,7 +1863,7 @@ add(8,'run-verify','Can you automate room occupancy?',0,300,'Give participants t
   '<div class="room-layout"><div>'+drawing('Five-room floor plan',safeRoomPlan({areas:true,ids:true}),608,300)+
   '<button class="revit-hint-button" data-action-v2="hint">Show hint</button></div>'+
   '<div><div class="factor-line"><label for="factor">Area per person (m²)</label><input id="factor" type="number" data-value="factor" min="1" max="24" step=".5" required value="'+m.factor+'"></div>'+
-  scheduleV2(true,null,null,true)+'</div></div></div>'+(m.hint?occupancyHint():'');
+  scheduleV2(true,null,rooms.map(([,area])=>Math.floor(area/m.factor)),true)+'</div></div></div>'+(m.hint?occupancyHint():'');
 },{layout:'workshop-batch-layout',manualReveal:true,defaults:{factor:6,hint:false},action(key,m){if(key==='hint')m.hint=!m.hint;}});
 
 add(9,'what-next','Continue with Workshop 09',0,60,'Invite participants to bring a repetitive project task into Workshop 09. Use the illustrated topics to connect this workshop to the next.',()=>{
